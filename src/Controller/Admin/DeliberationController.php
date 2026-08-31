@@ -12,12 +12,12 @@ use Pixel\TownHallDeliberationBundle\Domain\Event\DeliberationCreatedEvent;
 use Pixel\TownHallDeliberationBundle\Domain\Event\DeliberationModifiedEvent;
 use Pixel\TownHallDeliberationBundle\Domain\Event\DeliberationRemovedEvent;
 use Pixel\TownHallDeliberationBundle\Entity\Deliberation;
+use Pixel\TownHallDeliberationBundle\Reference\DeliberationReferenceProvider;
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\MediaBundle\Media\Manager\MediaManagerInterface;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Component\Rest\AbstractRestController;
 use Sulu\Component\Rest\Exception\RestException;
-use Sulu\Component\Rest\RequestParametersTrait;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,8 +30,6 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  */
 class DeliberationController extends AbstractRestController implements ClassResourceInterface, SecuredControllerInterface
 {
-    use RequestParametersTrait;
-
     private DoctrineListRepresentationFactory $doctrineListRepresentationFactory;
 
     private EntityManagerInterface $entityManager;
@@ -42,6 +40,8 @@ class DeliberationController extends AbstractRestController implements ClassReso
 
     private DomainEventCollectorInterface $domainEventCollector;
 
+    private DeliberationReferenceProvider $deliberationReferenceProvider;
+
     public function __construct(
         DoctrineListRepresentationFactory $doctrineListRepresentationFactory,
         EntityManagerInterface $entityManager,
@@ -49,6 +49,7 @@ class DeliberationController extends AbstractRestController implements ClassReso
         TrashManagerInterface $trashManager,
         DomainEventCollectorInterface $domainEventCollector,
         ViewHandlerInterface $viewHandler,
+        DeliberationReferenceProvider $deliberationReferenceProvider,
         ?TokenStorageInterface $tokenStorage = null
     ) {
         $this->doctrineListRepresentationFactory = $doctrineListRepresentationFactory;
@@ -56,6 +57,7 @@ class DeliberationController extends AbstractRestController implements ClassReso
         $this->mediaManager = $mediaManager;
         $this->trashManager = $trashManager;
         $this->domainEventCollector = $domainEventCollector;
+        $this->deliberationReferenceProvider = $deliberationReferenceProvider;
         parent::__construct($viewHandler, $tokenStorage);
     }
 
@@ -91,6 +93,7 @@ class DeliberationController extends AbstractRestController implements ClassReso
             new DeliberationModifiedEvent($deliberation, $data)
         );
         $this->entityManager->flush();
+        $this->deliberationReferenceProvider->updateReferences($deliberation, $request->query->get('locale', 'fr'), 'admin');
 
         return $this->handleView($this->view($deliberation));
     }
@@ -121,6 +124,7 @@ class DeliberationController extends AbstractRestController implements ClassReso
             new DeliberationCreatedEvent($deliberation, $data)
         );
         $this->entityManager->flush();
+        $this->deliberationReferenceProvider->updateReferences($deliberation, $request->query->get('locale', 'fr'), 'admin');
 
         return $this->handleView($this->view($deliberation, 201));
     }
@@ -152,7 +156,7 @@ class DeliberationController extends AbstractRestController implements ClassReso
      */
     public function postTriggerAction(int $id, Request $request): Response
     {
-        $action = $this->getRequestParameter($request, "action", true);
+        $action = $request->query->get("action");
 
         try {
             switch ($action) {

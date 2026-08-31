@@ -8,11 +8,9 @@ use Sulu\Bundle\MediaBundle\Entity\MediaInterface;
 use Sulu\Component\Persistence\Model\AuditableInterface;
 use Sulu\Component\Persistence\Model\AuditableTrait;
 
-/**
- * @ORM\Entity()
- * @ORM\Table("townhall_deliberation")
- * @Serializer\ExclusionPolicy("all")
- */
+#[ORM\Entity()]
+#[ORM\Table("townhall_deliberation")]
+#[Serializer\ExclusionPolicy("all")]
 class Deliberation implements AuditableInterface
 {
     use AuditableTrait;
@@ -25,43 +23,31 @@ class Deliberation implements AuditableInterface
 
     public const SECURITY_CONTEXT = "townhall_deliberations.deliberations";
 
-    /**
-     * @ORM\Id()
-     * @ORM\GeneratedValue()
-     * @ORM\Column(type="integer")
-     * @Serializer\Expose()
-     */
+    #[ORM\Id()]
+    #[ORM\GeneratedValue()]
+    #[ORM\Column(type: "integer")]
+    #[Serializer\Expose()]
     private ?int $id = null;
 
-    /**
-     * @ORM\Column(type="string")
-     * @Serializer\Expose()
-     */
+    #[ORM\Column(type: "string")]
+    #[Serializer\Expose()]
     private string $title;
 
-    /**
-     * @ORM\Column(type="datetime_immutable")
-     * @Serializer\Expose()
-     */
+    #[ORM\Column(type: "datetime_immutable")]
+    #[Serializer\Expose()]
     private \DateTimeImmutable $date;
 
-    /**
-     * @ORM\Column(type="text", nullable=true)
-     * @Serializer\Expose()
-     */
+    #[ORM\Column(type: "text", nullable: true)]
+    #[Serializer\Expose()]
     private ?string $description = null;
 
-    /**
-     * @ORM\ManyToOne(targetEntity=MediaInterface::class)
-     * @ORM\JoinColumn(onDelete="SET NULL")
-     * @Serializer\Expose()
-     */
+    #[ORM\ManyToOne(targetEntity: MediaInterface::class)]
+    #[ORM\JoinColumn(onDelete: "SET NULL")]
+    #[Serializer\Expose()]
     private MediaInterface $pdf;
 
-    /**
-     * @ORM\Column(type="boolean", nullable=true)
-     * @Serializer\Expose()
-     */
+    #[ORM\Column(type: "boolean", nullable: true)]
+    #[Serializer\Expose()]
     private ?bool $isActive = null;
 
     public function getId(): ?int
