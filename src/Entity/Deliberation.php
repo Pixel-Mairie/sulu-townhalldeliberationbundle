@@ -44,7 +44,7 @@ class Deliberation implements AuditableInterface
     #[ORM\ManyToOne(targetEntity: MediaInterface::class)]
     #[ORM\JoinColumn(onDelete: "SET NULL")]
     #[Serializer\Expose()]
-    private MediaInterface $pdf;
+    private ?MediaInterface $pdf = null;
 
     #[ORM\Column(type: "boolean", nullable: true)]
     #[Serializer\Expose()]
@@ -85,12 +85,12 @@ class Deliberation implements AuditableInterface
         $this->description = $description;
     }
 
-    public function getPdf(): MediaInterface
+    public function getPdf(): ?MediaInterface
     {
         return $this->pdf;
     }
 
-    public function setPdf(MediaInterface $pdf): void
+    public function setPdf(?MediaInterface $pdf): void
     {
         $this->pdf = $pdf;
     }
