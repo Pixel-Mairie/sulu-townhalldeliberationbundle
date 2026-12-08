@@ -21,6 +21,7 @@ A Sulu bundle to manage deliberations.
 
 * Deliberation management
 * List of entities (via smart content)
+* Website list grouped by year, with a year filter and pagination (via a page controller)
 * Activity log
 * Trash
 
@@ -56,6 +57,21 @@ townhall.deiberations_api:
   resource: pixel_townhall.deliberations_route_controller
   name_prefix: townhall.
 ``` 
+
+### Website list
+
+To display the deliberations grouped by year, with a year filter and pagination, set the controller of your page
+template and include the list view in its Twig template:
+
+```xml
+<controller>Pixel\TownHallDeliberationBundle\Controller\Website\DeliberationController::indexAction</controller>
+```
+
+```twig
+{% include '@TownHallDeliberation/deliberation/list.html.twig' %}
+```
+
+The number of deliberations per page (20 by default) can be overridden by a `limit` property of the page template.
 
 ## 👍  Use
 ### Add/Edit

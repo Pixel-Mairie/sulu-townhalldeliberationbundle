@@ -25,7 +25,9 @@ class DeliberationReferenceProvider
             $locale,
             mb_substr((string) $deliberation->getTitle(), 0, 191),
             $context,
-            ['id' => $deliberation->getId()],
+            [
+                'id' => (string) $deliberation->getId(),
+            ],
         );
 
         if ($pdf = $deliberation->getPdf()) {

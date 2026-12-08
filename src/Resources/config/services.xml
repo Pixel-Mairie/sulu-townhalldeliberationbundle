@@ -49,6 +49,12 @@
         </service>
 
         <!-- Controller -->
+        <service id="Pixel\TownHallDeliberationBundle\Controller\Website\DeliberationController"
+                 class="Pixel\TownHallDeliberationBundle\Controller\Website\DeliberationController"
+                 public="true" autowire="true" autoconfigure="true">
+            <tag name="sulu.context" context="website"/>
+        </service>
+
         <service id="pixel_townhall.deliberations_route_controller"
                  class="Pixel\TownHallDeliberationBundle\Controller\Admin\DeliberationController"
                  public="true">

@@ -52,7 +52,7 @@ class DeliberationTrashItemHandler implements StoreTrashItemHandlerInterface, Re
         $data = [
             'title' => $resource->getTitle(),
             'date' => $resource->getDate(),
-            'pdfId' => $pdf->getId(),
+            'pdfId' => $pdf?->getId(),
             'description' => $resource->getDescription(),
             'isActive' => $resource->isActive(),
         ];
@@ -78,7 +78,9 @@ class DeliberationTrashItemHandler implements StoreTrashItemHandlerInterface, Re
         $deliberation = new Deliberation();
         $deliberation->setTitle($data['title']);
         $deliberation->setDate(new \DateTimeImmutable($data['date']['date']));
-        $deliberation->setPdf($this->entityManager->find(MediaInterface::class, $data['pdfId']));
+        if (isset($data['pdfId'])) {
+            $deliberation->setPdf($this->entityManager->find(MediaInterface::class, $data['pdfId']));
+        }
         if (isset($data['description'])) {
             $deliberation->setDescription($data['description']);
         }
